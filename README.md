@@ -1,23 +1,23 @@
 
-# 🚀 AI Transaction Categorizer
+#  AI Transaction Categorizer
 
 A machine learning system that automatically classifies bank transaction descriptions (e.g., *“SWIGGY ORDER”*, *“UBER TRIP”*, *“AMAZON PAYMENT”*) into predefined spending categories with **production-grade accuracy**.
 
 ---
 
-## ⭐ Key Features
+## Key Features
 
-* ✔️ Classifies transactions into **Dining, Entertainment, Healthcare, Shopping, Transportation**
-* ✔️ Uses **TF-IDF**, character-level patterns, brand detection & keyword scoring
-* ✔️ Ensemble of ML models for high accuracy
-* ✔️ Outputs **predicted category + confidence score**
-* ✔️ Includes **SHAP-based explainability**
-* ✔️ Supports **batch CSV uploads**
-* ✔️ Lightweight, fast, and suitable for fintech apps
+* Classifies transactions into **Dining, Entertainment, Healthcare, Shopping, Transportation**
+* Uses **TF-IDF**, character-level patterns, brand detection & keyword scoring
+* Ensemble of ML models for high accuracy
+* Outputs **predicted category + confidence score**
+* Includes **SHAP-based explainability**
+* Supports **batch CSV uploads**
+* Lightweight, fast, and suitable for fintech apps
 
 ---
 
-## 📊 F1 Score Results
+## F1 Score Results
 
 The model achieves **exceptional accuracy**, exceeding industry benchmarks.
 
@@ -30,7 +30,7 @@ The model achieves **exceptional accuracy**, exceeding industry benchmarks.
 
 ---
 
-## 🧠 How It Works
+## How It Works
 
 1. **Feature Engineering:**
    Extracts 25+ features including TF-IDF vectors, character patterns, merchant keywords, numeric cues, and timing patterns.
