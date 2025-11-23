@@ -1,0 +1,127 @@
+# AI Transaction Categorizer Configuration
+# Main configuration file for model parameters, categories, and system settings
+
+# Model Configuration
+model:
+  name: "distilbert-base-uncased"
+  max_length: 128
+  dropout_rate: 0.3
+  use_engineered_features: true
+  feature_dim: 50
+  
+# Training Configuration
+training:
+  batch_size: 32
+  learning_rate: 2.0e-5
+  num_epochs: 10
+  warmup_steps: 100
+  weight_decay: 0.01
+  save_steps: 500
+  eval_steps: 500
+  logging_steps: 100
+  target_macro_f1: 0.90
+  
+# Data Processing Configuration
+data:
+  train_split: 0.7
+  val_split: 0.15
+  test_split: 0.15
+  noise_probability: 0.3
+  augmentation_factor: 2
+  min_text_length: 3
+  max_text_length: 200
+  
+# Transaction Categories
+categories:
+  - "Dining"
+  - "Shopping" 
+  - "Transportation"
+  - "Entertainment"
+  - "Healthcare"
+  - "Utilities"
+  - "Financial Services"
+  - "Education"
+  - "Travel"
+  - "Groceries"
+  - "Gas & Fuel"
+  - "Insurance"
+  - "Home & Garden"
+  - "Professional Services"
+  - "Charity"
+  - "Subscription Services"
+  - "Government"
+  - "Other"
+
+# Feature Engineering
+features:
+  extract_merchant_patterns: true
+  extract_amount_features: true
+  extract_temporal_features: true
+  extract_repetition_features: true
+  update_patterns_from_feedback: true
+  
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 1
+  timeout: 30
+  max_batch_size: 100
+  enable_cors: true
+  log_level: "info"
+  
+# Dashboard Configuration  
+dashboard:
+  host: "localhost"
+  port: 8501
+  title: "AI Transaction Categorizer"
+  enable_feedback: true
+  max_upload_size: 10  # MB
+  cache_predictions: true
+  
+# Model Paths
+paths:
+  model_dir: "models"
+  data_dir: "data" 
+  logs_dir: "logs"
+  config_dir: "config"
+  output_dir: "outputs"
+  
+# Performance Monitoring
+monitoring:
+  track_performance: true
+  log_predictions: true
+  log_feedback: true
+  performance_threshold: 0.85
+  confidence_threshold: 0.7
+  alert_on_degradation: true
+  
+# Security & Privacy
+security:
+  enable_rate_limiting: true
+  requests_per_minute: 100
+  log_user_data: false
+  anonymize_feedback: true
+  
+# Explanation Settings
+explanations:
+  enable_shap: true
+  background_samples: 100
+  max_explanation_words: 20
+  include_confidence_analysis: true
+  cache_explanations: true
+  
+# Deployment Settings
+deployment:
+  environment: "development"  # development, staging, production
+  gpu_enabled: false
+  mixed_precision: false
+  model_optimization: false
+  
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_logging: true
+  max_file_size: 100  # MB
+  backup_count: 5
