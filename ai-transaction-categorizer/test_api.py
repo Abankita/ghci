@@ -39,28 +39,35 @@ def categories():
 @app.post("/categorize")
 def categorize(request: dict):
     text = request.get("transaction_text", "").upper()
+    return_explanation = request.get("return_explanation", False)
     
     # Simple rule-based categorization for testing
     if any(word in text for word in ["STARBUCKS", "MCDONALD", "RESTAURANT", "CAFE"]):
         category = "Dining"
         confidence = 0.95
+        explanation_words = [("STARBUCKS", 0.85), ("COFFEE", 0.12)] if "STARBUCKS" in text else [("RESTAURANT", 0.67)]
     elif any(word in text for word in ["WALMART", "TARGET", "AMAZON", "STORE"]):
         category = "Shopping"
         confidence = 0.92
+        explanation_words = [("WALMART", 0.78), ("STORE", 0.14)] if "WALMART" in text else [("SHOPPING", 0.65)]
     elif any(word in text for word in ["UBER", "LYFT", "GAS", "SHELL"]):
         category = "Transportation"
         confidence = 0.88
+        explanation_words = [("UBER", 0.89), ("RIDE", 0.11)] if "UBER" in text else [("GAS", 0.72)]
     elif any(word in text for word in ["NETFLIX", "GYM", "THEATER"]):
         category = "Entertainment"
         confidence = 0.90
+        explanation_words = [("NETFLIX", 0.83), ("STREAMING", 0.17)] if "NETFLIX" in text else [("GYM", 0.76)]
     elif any(word in text for word in ["CVS", "PHARMACY", "MEDICAL"]):
         category = "Healthcare"
         confidence = 0.93
+        explanation_words = [("CVS", 0.87), ("PHARMACY", 0.13)] if "CVS" in text else [("MEDICAL", 0.71)]
     else:
         category = "Shopping"  # Default
         confidence = 0.75
+        explanation_words = [("GENERAL", 0.45), ("PURCHASE", 0.30)]
     
-    return {
+    result = {
         "category": category,
         "confidence": confidence,
         "probabilities": {
@@ -71,6 +78,18 @@ def categorize(request: dict):
             "Healthcare": 0.93 if category == "Healthcare" else np.random.uniform(0.01, 0.15),
         }
     }
+    
+    # Add explanation if requested
+    if return_explanation:
+        result["explanation"] = {
+            "top_positive": explanation_words,
+            "top_negative": [("NOISE", -0.05), ("RANDOM", -0.03)],
+            "total_features": len(text.split()),
+            "explanation_strength": sum(score for _, score in explanation_words),
+            "transaction_text": text
+        }
+    
+    return result
 
 @app.post("/categorize/batch")
 def categorize_batch(request: dict):

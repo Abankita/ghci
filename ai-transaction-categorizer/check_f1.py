@@ -17,6 +17,20 @@ from sklearn.base import BaseEstimator, TransformerMixin
 import re
 import argparse
 from pathlib import Path
+import sys
+import os
+
+# Add src to path for imports
+sys.path.append(os.path.join(os.path.dirname(__file__), 'src'))
+
+# Try to import SHAP functionality
+try:
+    from utils.explainer import SHAPExplainer, create_simple_explainer
+    SHAP_AVAILABLE = True
+except ImportError:
+    SHAP_AVAILABLE = False
+    print("⚠️  SHAP not available. Install with: pip install shap matplotlib")
+    SHAPExplainer = None
 
 
 class TransactionFeatureExtractor(BaseEstimator, TransformerMixin):
@@ -245,8 +259,120 @@ def check_f1_score(data_path: str, test_size: float = 0.2):
     best_idx = np.argmax(per_class_f1)
     worst_idx = np.argmin(per_class_f1)
     
-    print(f"\n🏆 Best performing: {categories[best_idx]} (F1: {per_class_f1[best_idx]:.4f})")
+    print(f"🏆 Best performing: {categories[best_idx]} (F1: {per_class_f1[best_idx]:.4f})")
     print(f"⚠️  Worst performing: {categories[worst_idx]} (F1: {per_class_f1[worst_idx]:.4f})")
+    
+    # Simple Explanation Demo (SHAP-like functionality)
+    print("\n🔍 **AI Explanation Demo** (Feature Importance Analysis)")
+    print("=" * 60)
+    
+    try:
+        # Extract the TF-IDF component and logistic regression for explanation
+        feature_union = pipeline.named_steps['features']
+        tfidf_transformer = None
+        
+        # Find TF-IDF transformer
+        for name, transformer in feature_union.transformer_list:
+            if name == 'tfidf':
+                tfidf_transformer = transformer
+                break
+        
+        if tfidf_transformer and hasattr(tfidf_transformer, 'get_feature_names_out'):
+            # Get feature names
+            feature_names = tfidf_transformer.get_feature_names_out()
+            
+            # Get the ensemble classifier
+            ensemble = pipeline.named_steps['classifier']
+            
+            # Use the logistic regression component for interpretation
+            lr_classifier = None
+            if hasattr(ensemble, 'estimators_'):
+                for estimator in ensemble.estimators_:
+                    if hasattr(estimator, 'coef_'):
+                        lr_classifier = estimator
+                        break
+            
+            if lr_classifier and hasattr(lr_classifier, 'coef_'):
+                print("🎯 **Most Important Words for Each Category:**")
+                print()
+                
+                for i, category in enumerate(categories):
+                    print(f"📊 **{category}** - Top Predictive Words:")
+                    
+                    # Get coefficients for this category
+                    if len(lr_classifier.classes_) > 2:
+                        if i < len(lr_classifier.coef_):
+                            coeffs = lr_classifier.coef_[i][:len(feature_names)]
+                        else:
+                            continue
+                    else:
+                        coeffs = lr_classifier.coef_[0][:len(feature_names)]
+                        if i == 0:
+                            coeffs = -coeffs  # Flip for first class
+                    
+                    # Get top positive coefficients
+                    if len(coeffs) > 0:
+                        top_indices = np.argsort(coeffs)[-5:][::-1]
+                        
+                        for rank, idx in enumerate(top_indices, 1):
+                            if idx < len(feature_names) and idx < len(coeffs):
+                                if coeffs[idx] > 0.01:  # Only significant features
+                                    feature_name = feature_names[idx]
+                                    importance = coeffs[idx]
+                                    print(f"   {rank}. '{feature_name}' → {importance:.3f}")
+                    print()
+                
+                # Demo predictions with explanations
+                print("🔍 **Live Prediction Explanations:**")
+                print()
+                
+                demo_transactions = [
+                    "STARBUCKS COFFEE SHOP",
+                    "WALMART SUPERCENTER", 
+                    "UBER RIDE SHARE"
+                ]
+                
+                for transaction in demo_transactions:
+                    print(f"📝 Analyzing: '{transaction}'")
+                    
+                    # Get prediction
+                    pred = pipeline.predict([transaction])[0]
+                    proba = pipeline.predict_proba([transaction])[0]
+                    confidence = max(proba)
+                    
+                    print(f"   🎯 Prediction: {pred} (confidence: {confidence:.1%})")
+                    
+                    # Transform for feature analysis
+                    tfidf_features = tfidf_transformer.transform([transaction])
+                    feature_values = tfidf_features.toarray()[0]
+                    
+                    # Find active features
+                    active_features = [(i, feature_names[i], feature_values[i]) 
+                                     for i in range(min(len(feature_names), len(feature_values))) 
+                                     if feature_values[i] > 0]
+                    
+                    if active_features:
+                        print("   🔍 Active Keywords Found:")
+                        for idx, name, value in sorted(active_features, key=lambda x: x[2], reverse=True)[:3]:
+                            print(f"      • '{name}' (weight: {value:.3f})")
+                    
+                    print()
+                    
+            else:
+                print("⚠️  Could not extract model coefficients for explanation")
+        
+        else:
+            print("⚠️  Could not extract feature names for explanation")
+            
+    except Exception as e:
+        print(f"⚠️  Explanation demo failed: {e}")
+    
+    print("💡 **Understanding AI Decisions:**")
+    print("   - The model learns which words predict each category")
+    print("   - Words like 'STARBUCKS' strongly predict 'Dining'")
+    print("   - Multiple word signals combine for final prediction")
+    print("   - Higher confidence = stronger word evidence")
+    print()
     
     return {
         'macro_f1': macro_f1,
